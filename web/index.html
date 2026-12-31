@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is my plateau normal?</title>
+<style>
+/* Laid out like a meet scoresheet: ruled boxes, small label above, value written in. */
+:root{color-scheme:light dark;--bg:#fff;--ink:#141414;--soft:#555;--rule:#8a8a8a;--hair:#d0d0d0;--accent:#1f4e79}
+@media(prefers-color-scheme:dark){:root{--bg:#17191b;--ink:#ececec;--soft:#b0b0b0;--rule:#7c7f82;--hair:#3b3e41;--accent:#8fb8e0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,"Liberation Sans",sans-serif}
+main{max-width:720px;margin:0 auto;padding:36px 16px 56px}
+h1{font-size:29px;line-height:1.15;letter-spacing:-.01em;margin:0 0 10px}
+h2{font-size:17px;line-height:1.3;margin:32px 0 6px}
+p{margin:0 0 12px;max-width:66ch;text-wrap:pretty}
+.soft{color:var(--soft);font-size:14px}
+a{color:var(--accent)}
+[hidden]{display:none!important}
+form{margin:24px 0 28px;border:1px solid var(--rule);border-top:3px solid var(--ink)}
+.row{display:grid;grid-template-columns:112px 1fr}
+.row+.row{border-top:1px solid var(--rule)}
+.row>b{padding:9px 10px;font-size:14px;line-height:1.3}
+.cells{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--rule);border-left:1px solid var(--rule)}
+label{grid-column:span 3;display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px 3px;background:var(--bg);color:var(--soft);font-size:13px;line-height:1.3}
+.third{grid-column:span 2}.whole{grid-column:1/-1}
+input,select{width:100%;min-height:36px;margin:0;padding:0;border:0;border-radius:0;background:var(--bg);color:var(--ink);font:bold 19px/1.2 Arial,Helvetica,"Liberation Sans",sans-serif}
+select{width:calc(100% + 4px);margin-left:-4px}
+label:focus-within{outline:3px solid var(--accent);outline-offset:-2px}
+input:focus,select:focus{outline:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:0 0 14px;border-top:2px solid var(--ink)}
+th,td{padding:8px 10px 8px 0;border-bottom:1px solid var(--hair);text-align:right;font-weight:400;font-variant-numeric:tabular-nums}
+tr:last-child>*{border-bottom-color:var(--rule)}
+th:first-child,td:first-child{text-align:left}
+.chance caption{padding:0 0 6px;text-align:left;font-weight:700}
+.chance th{width:9.5em}.chance td{width:4.2em;text-align:left;font-size:23px;line-height:1.1;font-weight:700}.chance td:last-child{width:auto;padding-right:0;font-size:12px;font-weight:400}
+.scale{position:relative;display:block;height:14px;border:solid var(--rule);border-width:0 1px}
+.scale i{position:absolute;left:0;top:2px;height:10px;background:var(--accent)}
+.scale u{position:absolute;top:-3px;width:2px;height:20px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--bg)}
+.scale s{position:absolute;top:18px;transform:translateX(-50%);color:var(--soft);line-height:1.2;text-decoration:none;white-space:nowrap}
+.marked td,.marked th{padding-bottom:22px}
+.error{border-left:3px solid var(--ink);padding-left:10px}
+@media(max-width:560px){main{padding-top:24px}h1{font-size:25px}
+.row{grid-template-columns:1fr}.row>b{padding:7px 10px 6px}.cells{border-left:0;border-top:1px solid var(--rule)}
+.third{grid-column:span 3}.third:last-child{grid-column:1/-1}.chance th{width:8.2em}.chance td{width:3.3em}}
+.note{border-left:3px solid var(--rule);padding-left:10px;font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.peek{display:none}
+@media(max-width:560px){.peek:not(:empty){display:block;position:sticky;bottom:0;margin:0 -16px 12px;padding:9px 16px;max-width:none;background:var(--bg);border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);font-weight:700}}
+</style>
+</head>
+<body><main>
+<h1>Is my plateau normal?</h1>
+<p>How often lifters in your situation beat their best total at one of their next meets. Raw full power meets, from OpenPowerlifting.</p>
+<form id="f">
+<div class="row" role="group" aria-label="Lifter"><b aria-hidden="true">Lifter</b><div class="cells">
+<label class="third">Sex<select name="sex"><option value="M">Man</option><option value="F">Woman</option></select></label>
+<label class="third">Your age now<input name="age" inputmode="decimal" autocomplete="off" data-label="Age" data-min="13" data-max="90" value="28"></label>
+<label class="third">Weights in<select name="unit"><option value="kg">kilograms</option><option value="lb">pounds</option></select></label>
+</div></div>
+<div class="row" role="group" aria-label="Best meet"><b aria-hidden="true">Best meet</b><div class="cells">
+<label><span>Best total (<span class="u">kg</span>)</span><input name="best" inputmode="decimal" autocomplete="off" data-label="Best total" data-min="50" data-max="1200" data-kg value="600"></label>
+<label><span>Body weight at that meet (<span class="u">kg</span>)</span><input name="bw" inputmode="decimal" autocomplete="off" data-label="Body weight" data-min="30" data-max="250" data-kg value="92"></label>
+</div></div>
+<div class="row" role="group" aria-label="Experience"><b aria-hidden="true">Experience</b><div class="cells">
+<label>Raw full power meets so far (count bomb-outs)<input name="meets" inputmode="decimal" autocomplete="off" data-label="The number of meets" data-min="1" data-max="100" value="6"></label>
+<label>Years from first to last meet<input name="years" inputmode="decimal" autocomplete="off" data-label="Years of competing" data-min="0" data-max="40" value="3"></label>
+</div></div>
+<div class="row" role="group" aria-label="Since the best total"><b aria-hidden="true">Since the best total</b><div class="cells">
+<label class="whole">Meets since your best total (count bomb-outs)<input name="stall" inputmode="decimal" autocomplete="off" data-label="Meets since your best total" data-min="0" data-max="50" value="2"></label>
+<label class="third" data-stall>Did you get a total at the last meet?<select name="bomb"><option value="0">Yes</option><option value="1">No, I bombed out</option></select></label>
+<label class="third" data-stall><span>Your last total (<span class="u">kg</span>)</span><input name="last" inputmode="decimal" autocomplete="off" data-label="Last total" data-min="50" data-max="1200" data-kg value="585"></label>
+<label class="third" data-stall>Months from the best total to the last meet<input name="since" inputmode="decimal" autocomplete="off" data-label="Months from the best total to the last meet" data-min="0" data-max="240" value="12"></label>
+</div></div>
+<div class="row" role="group" aria-label="Next meet"><b aria-hidden="true">Next meet</b><div class="cells">
+<label class="whole">Months from the last meet to the next one<input name="gap" inputmode="decimal" autocomplete="off" data-label="Months to the next meet" data-min="1" data-max="60" value="6"></label>
+</div></div>
+</form>
+<p class="peek" id="peek" aria-hidden="true"></p>
+<div id="out"></div><p class="sr" id="say" role="status"></p>
+<h2>How to read it</h2>
+<p>The numbers describe similar lifters who kept competing. They do not know about your training, an injury or your goals, and they do not say what ends a plateau. The three-meet number assumes that you do all three meets.</p>
+<p class="soft">Data: <a href="https://www.openpowerlifting.org">OpenPowerlifting</a>, export of 26 December 2026. Nothing you type leaves this page.</p>
+</main>
+<script src="data.js"></script><script src="model.js"></script>
+<script>
+const form = document.getElementById("f"), out = document.getElementById("out"), el = form.elements;
+const say = document.getElementById("say"), peek = document.getElementById("peek");
+const LB = 0.45359237, unit = () => el.unit.value, perUnit = () => (unit() === "lb" ? LB : 1);
+let example = true, timer, unitBefore = "kg";
+// Numbers may be typed with a point or a comma. Weights are always returned in kilograms.
+function num(name) {
+  const text = el[name].value.trim().replace(",", ".");
+  return /^-?\d*\.?\d+$|^-?\d+\.$/.test(text) ? parseFloat(text) * ("kg" in el[name].dataset ? perUnit() : 1) : NaN;
+}
+function limits(names) {
+  for (const name of names) {
+    const { label, min, max } = el[name].dataset, weight = "kg" in el[name].dataset, x = num(name);
+    if (el[name].value.trim() === "") return "Fill in every field to see the result.";
+    const show = (v) => (weight ? `${Math.round(v / perUnit())} ${unit()}` : v);
+    if (!(x >= +min && x <= +max)) return `${label} must be a number between ${show(+min)} and ${show(+max)}.`;
+  }
+  return "";
+}
+function changeUnit() {
+  if (unit() === unitBefore) return;
+  const factor = unit() === "lb" ? 1 / LB : LB;
+  form.querySelectorAll("[data-kg]").forEach((e) => {
+    const x = parseFloat(e.value.replace(",", "."));
+    if (!Number.isNaN(x)) e.value = String(Math.round(x * factor * 10) / 10);
+  });
+  form.querySelectorAll(".u").forEach((e) => (e.textContent = unit()));
+  unitBefore = unit();
+}
+function announce(text) { clearTimeout(timer); timer = setTimeout(() => (say.textContent = text), 900); }
+function fail(problem) {
+  out.innerHTML = '<p class="error"></p>'; out.firstChild.textContent = problem; peek.textContent = ""; announce(problem);
+}
+// A bar on a 0 to 100 scale. The tick is the average for everyone.
+function scale(x, average) {
+  const tick = average === undefined ? "" : `<u style="left:${average}%"></u><s style="left:${average}%">average ${average}%</s>`;
+  return `<span class="scale" aria-hidden="true"><i style="width:${x}%"></i>${tick}</span>`;
+}
+function update() {
+  const stall = Math.round(num("stall")), inStall = stall > 0, noAge = el.age.value.trim() === "";
+  document.querySelectorAll("[data-stall]").forEach((e) => (e.hidden = !inStall));
+  let problem = limits([...(noAge ? [] : ["age"]), "best", "bw", "meets", "years", "stall", ...(inStall ? ["last", "since"] : []), "gap"]);
+  if (!problem && inStall && num("last") > num("best")) problem = "Your last total is higher than your best total. Check both numbers. If the last meet was your best, enter 0 meets since your best total.";
+  if (!problem && stall >= num("meets")) problem = "The meets since your best total must be fewer than all your meets so far.";
+  if (!problem && inStall && num("since") > 12 * num("years") + 12) problem = "The months since your best total are longer than the years you have competed. Check both numbers.";
+  if (problem) return fail(problem);
+  const points = dots(el.sex.value, num("bw"), num("best"));
+  const p = within(MODEL, { sex: el.sex.value, age: noAge ? null : num("age"), stall,
+    stallMonths: inStall ? num("since") : 0, lastVsBest: inStall ? 100 * (num("last") / num("best") - 1) : 0,
+    lastBomb: inStall && el.bomb.value === "1", gapMonths: num("gap"), years: num("years"), meets: num("meets"),
+    bestDots: points });
+  const pct = (x) => Math.round(100 * x), firstMeet = stall === 0 && num("meets") === 1,
+    average = Math.round(AVERAGE[firstMeet ? "First total" : stall >= 5 ? "5+" : String(stall)]);
+  const word = firstMeet ? "after their first meet" : stall === 0 ? "just after a PR" : `after ${stall >= 5 ? "5 or more" : stall} meet${stall === 1 ? "" : "s"} without a PR`;
+  const notes = [];
+  if (points > 575) notes.push("This total is very high for this body weight. Check the numbers and the unit.");
+  if (noAge) notes.push("No age given. The result is less precise.");
+  if (p[0] < 0.25) notes.push("For lifters with a low chance, these numbers are usually a little too low.");
+  out.innerHTML = `${example ? '<p class="note">This is an example. Change the values to yours.</p>' : ""}<table class="chance"><caption>Chance of a new best total</caption>
+  <tr class="marked"><th scope="row">at the next meet</th><td>${pct(p[0])}%</td><td>${scale(pct(p[0]), average)}</td></tr>
+  <tr><th scope="row">within 2 meets</th><td>${pct(p[1])}%</td><td>${scale(pct(p[1]))}</td></tr>
+  <tr><th scope="row">within 3 meets</th><td>${pct(p[2])}%</td><td>${scale(pct(p[2]))}</td></tr></table>
+  <p>Out of 100 lifters like you, about ${pct(p[0])} beat their best total at the next meet. The average for everyone ${word} is ${average}.</p>${notes.map((n) => `<p class="note">${n}</p>`).join("")}`;
+  peek.textContent = `Next meet: ${pct(p[0])}%`;
+  if (!example) announce(`Chance of a new best total: ${pct(p[0])}% at the next meet, ${pct(p[2])}% within 3 meets.`);
+}
+form.addEventListener("input", () => { example = false; changeUnit(); update(); }); form.addEventListener("submit", (e) => e.preventDefault()); update();
+</script></body></html>
