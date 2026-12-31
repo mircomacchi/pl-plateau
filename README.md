@@ -84,4 +84,4 @@ The tables are in `results/`.
 
 This project uses data from [OpenPowerlifting](https://www.openpowerlifting.org), which are in the public domain. The code is under the MIT licence.
 
-See also [pl-weight-class](https://github.com/mircomacchi/pl-weight-class), on moving up a weight class.
+See also [pl-weight-classes](https://github.com/mircomacchi/pl-weight-classes), on moving up a weight class.
